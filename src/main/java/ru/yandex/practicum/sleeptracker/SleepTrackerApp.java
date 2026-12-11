@@ -1,8 +1,36 @@
 package ru.yandex.practicum.sleeptracker;
 
+import java.io.IOException;
+import java.util.List;
+import java.util.function.Function;
+
 public class SleepTrackerApp {
 
-    public static void main(String[] args) {
+    private static final List<Function<List<SleepingSession>, SleepAnalysisResult>> FUNCTIONS = List.of(
+            new SleepingSessionCount(),
+            new SleeplessNightCount(),
+            new SearchMinimum(),
+            new SearchMaximum(),
+            new SearchAverage()
+    );
 
+    public static void main(String[] args) {
+        if (args.length == 0) {
+            System.out.println("Укажите путь к файлу лога в аргументах командной строки.");
+            return;
+        }
+        SleepLogReader sleepLogReader = new SleepLogReader();
+        List<SleepingSession> sessions;
+
+        try {
+            sessions = sleepLogReader.loadSessions(args[0]);
+        } catch (IOException e) {
+            System.out.println("Ошибка при чтении файла лога: " + e.getMessage());
+            return;
+        }
+
+        FUNCTIONS.stream()
+                .map(function -> function.apply(sessions))
+                .forEach(System.out::println);
     }
 }
