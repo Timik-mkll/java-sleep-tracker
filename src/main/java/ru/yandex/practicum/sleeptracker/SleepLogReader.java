@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public class SleepLogReader {
-    final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yy HH:mm");
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yy HH:mm");
 
     public List<SleepingSession> loadSessions(String rawFile) throws IOException {
         Path path = Paths.get(rawFile);
