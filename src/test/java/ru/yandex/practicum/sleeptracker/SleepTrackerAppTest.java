@@ -1,6 +1,11 @@
 package ru.yandex.practicum.sleeptracker;
 
 import org.junit.jupiter.api.Test;
+import ru.yandex.practicum.sleeptracker.functions.*;
+import ru.yandex.practicum.sleeptracker.model.SleepAnalysisResult;
+import ru.yandex.practicum.sleeptracker.model.SleepQuality;
+import ru.yandex.practicum.sleeptracker.model.SleepingSession;
+import ru.yandex.practicum.sleeptracker.model.UserChronotype;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -27,8 +32,8 @@ public class SleepTrackerAppTest {
                 new SleepingSession(localDateTimeStart1, localDateTimeEnd1, SleepQuality.GOOD),
                 new SleepingSession(localDateTimeStart2, localDateTimeEnd2, SleepQuality.NORMAL));
 
-        SleepingSessionCount sleepingSessionCount = new SleepingSessionCount();
-        SleepAnalysisResult sleepAnalysisResult = sleepingSessionCount.apply(sleepingSessions);
+        SearchSessionCount searchSessionCount = new SearchSessionCount();
+        SleepAnalysisResult sleepAnalysisResult = searchSessionCount.apply(sleepingSessions);
         assertEquals(2, sleepAnalysisResult.getValue(), "Количество сессий сна не сходится");
         assertEquals("Количество сессий сна за переданный период:", sleepAnalysisResult.getDescription(),
                 "Описания не сходится");
@@ -37,8 +42,8 @@ public class SleepTrackerAppTest {
     @Test
     void shouldReturn0WhenEmpty() {
         List<SleepingSession> sleepingSessions = new ArrayList<>();
-        SleepingSessionCount sleepingSessionCount = new SleepingSessionCount();
-        SleepAnalysisResult sleepAnalysisResult = sleepingSessionCount.apply(sleepingSessions);
+        SearchSessionCount searchSessionCount = new SearchSessionCount();
+        SleepAnalysisResult sleepAnalysisResult = searchSessionCount.apply(sleepingSessions);
         assertEquals(0, sleepAnalysisResult.getValue(), "Количество сессий не равно нулю");
     }
 
@@ -106,34 +111,13 @@ public class SleepTrackerAppTest {
     }
 
     @Test
-    void shouldReturnBadSession() {
-        List<SleepingSession> sleepingSessions = List.of(
-                new SleepingSession(localDateTimeStart1, localDateTimeEnd1, SleepQuality.GOOD),
-                new SleepingSession(localDateTimeStart2, localDateTimeEnd2, SleepQuality.BAD));
-
-        SearchBad searchBad = new SearchBad();
-        SleepAnalysisResult sleepAnalysisResult = searchBad.apply(sleepingSessions);
-        assertEquals(1L, sleepAnalysisResult.getValue(), "Неверный вывод плохих сессий сна");
-        assertEquals("Количество сессий с плохим качеством сна:", sleepAnalysisResult.getDescription(),
-                "Описания не сходятся");
-    }
-
-    @Test
-    void shouldReturnZeroNotBadSession() {
-        List<SleepingSession> sleepingSessions = new ArrayList<>();
-        SearchBad searchBad = new SearchBad();
-        SleepAnalysisResult sleepAnalysisResult = searchBad.apply(sleepingSessions);
-        assertEquals(0L, sleepAnalysisResult.getValue(), "Плохие сессии должны равняться нулю");
-    }
-
-    @Test
     void shouldReturnSleeplessNights() {
         List<SleepingSession> sleepingSessions = List.of(
                 new SleepingSession(localDateTimeStart1, localDateTimeEnd1, SleepQuality.GOOD),
                 new SleepingSession(localDateTimeStart3, localDateTimeEnd3, SleepQuality.NORMAL));
 
-        SleeplessNightCount sleeplessNightCount = new SleeplessNightCount();
-        SleepAnalysisResult sleepAnalysisResult = sleeplessNightCount.apply(sleepingSessions);
+        SearchSleeplessNightCount searchSleeplessNightCount = new SearchSleeplessNightCount();
+        SleepAnalysisResult sleepAnalysisResult = searchSleeplessNightCount.apply(sleepingSessions);
         assertEquals(1L, sleepAnalysisResult.getValue(), "Должна быть 1 бессонная ночь");
         assertEquals("Количество бессонных ночей:", sleepAnalysisResult.getDescription(), "Описания не сходится");
     }
@@ -150,8 +134,8 @@ public class SleepTrackerAppTest {
                 new SleepingSession(start2, end2, SleepQuality.GOOD)
         );
 
-        SleeplessNightCount sleeplessNightCount = new SleeplessNightCount();
-        SleepAnalysisResult sleepAnalysisResult = sleeplessNightCount.apply(sessions);
+        SearchSleeplessNightCount searchSleeplessNightCount = new SearchSleeplessNightCount();
+        SleepAnalysisResult sleepAnalysisResult = searchSleeplessNightCount.apply(sessions);
 
         assertEquals(0L, sleepAnalysisResult.getValue(), "Ночи со сном не должны считаться бессонными");
     }
@@ -168,8 +152,8 @@ public class SleepTrackerAppTest {
                 new SleepingSession(start2, end2, SleepQuality.GOOD)
         );
 
-        SleeplessNightCount sleeplessNightCount = new SleeplessNightCount();
-        SleepAnalysisResult sleepAnalysisResult = sleeplessNightCount.apply(sessions);
+        SearchSleeplessNightCount searchSleeplessNightCount = new SearchSleeplessNightCount();
+        SleepAnalysisResult sleepAnalysisResult = searchSleeplessNightCount.apply(sessions);
 
         assertEquals(2L, sleepAnalysisResult.getValue(), "Неверный подсчёт при сдвиге до 12:00 и смене месяца");
     }
@@ -178,9 +162,72 @@ public class SleepTrackerAppTest {
     void shouldReturnZeroSleeplessNightsWhenEmpty() {
         List<SleepingSession> sessions = new ArrayList<>();
 
-        SleeplessNightCount sleeplessNightCount = new SleeplessNightCount();
-        SleepAnalysisResult sleepAnalysisResult = sleeplessNightCount.apply(sessions);
+        SearchSleeplessNightCount searchSleeplessNightCount = new SearchSleeplessNightCount();
+        SleepAnalysisResult sleepAnalysisResult = searchSleeplessNightCount.apply(sessions);
 
         assertEquals(0L, sleepAnalysisResult.getValue(), "Для пустого списка должно быть 0 бессонных ночей");
+    }
+
+    @Test
+    void shouldReturnCorrectBadSessionsResult() {
+        List<SleepingSession> sleepingSessions = List.of(
+                new SleepingSession(localDateTimeStart1, localDateTimeEnd1, SleepQuality.GOOD),
+                new SleepingSession(localDateTimeStart2, localDateTimeEnd2, SleepQuality.BAD),
+                new SleepingSession(localDateTimeStart3, localDateTimeEnd3, SleepQuality.NORMAL));
+
+        SearchBadResults searchBadResults = new SearchBadResults();
+        SleepAnalysisResult sleepAnalysisResult = searchBadResults.apply(sleepingSessions);
+
+        assertEquals(1L, sleepAnalysisResult.getValue(), "Количество плохих сессий сна должно быть равно единице");
+    }
+
+    @Test
+    void shouldReturnZeroBadSessionsResult() {
+        List<SleepingSession> sleepingSessions = List.of(
+                new SleepingSession(localDateTimeStart1, localDateTimeEnd1, SleepQuality.GOOD),
+                new SleepingSession(localDateTimeStart2, localDateTimeEnd2, SleepQuality.GOOD),
+                new SleepingSession(localDateTimeStart3, localDateTimeEnd3, SleepQuality.GOOD));
+
+        SearchBadResults searchBadResults = new SearchBadResults();
+        SleepAnalysisResult sleepAnalysisResult = searchBadResults.apply(sleepingSessions);
+
+        assertEquals(0L, sleepAnalysisResult.getValue(), "Количество плохих сессий сна должно быть равно нулю");
+    }
+
+    @Test
+    void shouldReturnOwlUserChronotype() {
+        LocalDateTime start1 = LocalDateTime.parse("01.10.25 23:30", formatter);
+        LocalDateTime end1 = LocalDateTime.parse("02.10.25 10:00", formatter);
+        LocalDateTime start2 = LocalDateTime.parse("02.10.25 23:45", formatter);
+        LocalDateTime end2 = LocalDateTime.parse("03.10.25 09:30", formatter);
+
+        List<SleepingSession> sessions = List.of(
+                new SleepingSession(start1, end1, SleepQuality.GOOD),
+                new SleepingSession(start2, end2, SleepQuality.NORMAL)
+        );
+
+        SearchUserChronotype searchUserChronotype = new SearchUserChronotype();
+        SleepAnalysisResult result = searchUserChronotype.apply(sessions);
+
+        assertEquals(UserChronotype.OWL, result.getValue(), "Должен определиться хронотип 'OWL'");
+    }
+
+    @Test
+    void shouldReturnDoveWhenCountsEquals() {
+        LocalDateTime owlStart = LocalDateTime.parse("01.10.25 23:30", formatter);
+        LocalDateTime owlEnd = LocalDateTime.parse("02.10.25 10:00", formatter);
+
+        LocalDateTime larkStart = LocalDateTime.parse("02.10.25 21:00", formatter);
+        LocalDateTime larkEnd = LocalDateTime.parse("03.10.25 06:00", formatter);
+
+        List<SleepingSession> sessions = List.of(
+                new SleepingSession(owlStart, owlEnd, SleepQuality.GOOD),
+                new SleepingSession(larkStart, larkEnd, SleepQuality.GOOD)
+        );
+
+        SearchUserChronotype searchUserChronotype = new SearchUserChronotype();
+        SleepAnalysisResult result = searchUserChronotype.apply(sessions);
+
+        assertEquals(UserChronotype.DOVE, result.getValue(), "При равном количестве ночей должен вернуться 'DOVE'");
     }
 }

@@ -1,5 +1,10 @@
 package ru.yandex.practicum.sleeptracker;
 
+import ru.yandex.practicum.sleeptracker.functions.*;
+import ru.yandex.practicum.sleeptracker.io.SleepLogReader;
+import ru.yandex.practicum.sleeptracker.model.SleepAnalysisResult;
+import ru.yandex.practicum.sleeptracker.model.SleepingSession;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.function.Function;
@@ -7,11 +12,13 @@ import java.util.function.Function;
 public class SleepTrackerApp {
 
     private static final List<Function<List<SleepingSession>, SleepAnalysisResult>> FUNCTIONS = List.of(
-            new SleepingSessionCount(),
-            new SleeplessNightCount(),
+            new SearchSessionCount(),
+            new SearchSleeplessNightCount(),
             new SearchMinimum(),
             new SearchMaximum(),
-            new SearchAverage()
+            new SearchAverage(),
+            new SearchBadResults(),
+        new SearchUserChronotype()
     );
 
     public static void main(String[] args) {

@@ -1,4 +1,7 @@
-package ru.yandex.practicum.sleeptracker;
+package ru.yandex.practicum.sleeptracker.functions;
+
+import ru.yandex.practicum.sleeptracker.model.SleepAnalysisResult;
+import ru.yandex.practicum.sleeptracker.model.SleepingSession;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -10,7 +13,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class SleeplessNightCount implements Function<List<SleepingSession>, SleepAnalysisResult> {
+public class SearchSleeplessNightCount implements Function<List<SleepingSession>, SleepAnalysisResult> {
     private static final LocalTime NOON = LocalTime.of(12, 0);
     private static final LocalTime NIGHT_END = LocalTime.of(6, 0);
 

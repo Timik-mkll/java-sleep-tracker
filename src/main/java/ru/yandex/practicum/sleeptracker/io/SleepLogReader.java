@@ -1,4 +1,7 @@
-package ru.yandex.practicum.sleeptracker;
+package ru.yandex.practicum.sleeptracker.io;
+
+import ru.yandex.practicum.sleeptracker.model.SleepQuality;
+import ru.yandex.practicum.sleeptracker.model.SleepingSession;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -33,5 +36,4 @@ public class SleepLogReader {
         SleepQuality quality = SleepQuality.valueOf(parts[2].trim());
         return new SleepingSession(start, end, quality);
     }
-
 }
